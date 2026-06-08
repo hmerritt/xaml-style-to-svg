@@ -1,12 +1,14 @@
 use roxmltree::Document;
 use std::fs;
 use std::io::Write;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    // Define input and output paths
-    let input_path = "icons.xaml";
+    // Resolve input and define output paths
+    let input_path = resolve_input_path()?;
     let output_dir = "output_svgs";
+
+    println!("Reading XAML data from: {}", input_path.display());
 
     fs::create_dir_all(output_dir)?;
     let xml_data = fs::read_to_string(input_path)?;
@@ -134,4 +136,22 @@ fn write_layered_svg(
     let mut file = fs::File::create(filepath)?;
     file.write_all(svg_content.as_bytes())?;
     Ok(())
+}
+
+fn resolve_input_path() -> Result<PathBuf, Box<dyn std::error::Error>> {
+    let default_path = PathBuf::from("icons.xaml");
+
+    if default_path.exists() {
+        return Ok(default_path);
+    }
+
+    // Traverse the current directory for an alternative
+    for entry in fs::read_dir(".")?.flatten() {
+        let path = entry.path();
+        if path.is_file() && path.extension().and_then(|e| e.to_str()) == Some("xaml") {
+            return Ok(path);
+        }
+    }
+
+    Err("No .xaml file could be located in the current directory.".into())
 }

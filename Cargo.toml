@@ -1,5 +1,5 @@
 [package]
-name = "svg_converter"
+name = "xaml_style_to_svg"
 version = "0.1.0"
 edition = "2024"
 
